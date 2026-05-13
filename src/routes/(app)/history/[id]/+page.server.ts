@@ -1,8 +1,6 @@
-import { getHistory } from '$lib/utils/services'
+import { redirect } from '@sveltejs/kit'
 
-export async function load({ params }) {
-	const data = await getHistory(params.id)
-	return {
-		history: data ? data[0] : null
-	}
+// History disabled — saving removed
+export const load = () => {
+	redirect(303, '/')
 }

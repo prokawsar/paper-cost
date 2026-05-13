@@ -1,5 +1,15 @@
 <script lang="ts">
-	import { get40Percent, type CostHistoryType } from '$lib/utils/services'
+	import { get40Percent } from '$lib/utils/services'
+	import type { Paper } from '$lib/utils/services'
+
+	type CostHistoryType = {
+		id: string
+		name: string
+		papers: Paper[]
+		final_price: number
+		user: string
+		created_at?: string
+	}
 	import Icon from '@iconify/svelte'
 	import dayjs from 'dayjs'
 

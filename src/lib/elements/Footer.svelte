@@ -2,7 +2,6 @@
 	import { slide } from 'svelte/transition'
 	import Icon from '@iconify/svelte'
 	import { page } from '$app/stores'
-	import { enhance } from '$app/forms'
 	import mixpanel from '$lib/utils/mixpanel'
 
 	type FooterProp = { showSettings: boolean; showAbout: boolean; loading: boolean }
@@ -13,10 +12,7 @@
 		loading = $bindable()
 	}: FooterProp = $props()
 
-	const navItems = [
-		{ href: '/', label: 'Home', icon: 'clarity:home-line' },
-		{ href: '/history', label: 'Cost History', icon: 'ph:read-cv-logo-light', preload: true }
-	]
+	const navItems = [{ href: '/', label: 'Home', icon: 'clarity:home-line' }]
 
 	function toggleSettings() {
 		showSettings = !showSettings
@@ -27,12 +23,11 @@
 	class="relative max-w-6xl mx-auto w-full px-5 bg-slate-50 border-t border-teal-500 rounded-t-lg"
 >
 	<nav class="flex flex-row h-11 items-center justify-between">
-		{#each navItems as { href, label, icon, preload }}
+		{#each navItems as { href, label, icon }}
 			<a
 				{href}
 				class="flex flex-row items-center gap-1"
 				class:text-orange-500={$page.url.pathname === href}
-				data-sveltekit-preload-data={preload ? 'tap' : null}
 			>
 				<Icon {icon} />
 				{label}
@@ -54,21 +49,6 @@
 					toggleSettings()
 				}}>About</button
 			>
-			<form
-				method="post"
-				action="/?/logout"
-				use:enhance={() => {
-					loading = true
-					return async ({ update }) => {
-						await update()
-						loading = false
-						mixpanel.reset()
-						mixpanel.track('logout')
-					}
-				}}
-			>
-				<button type="submit">Logout</button>
-			</form>
 		</div>
 	{/if}
 </footer>

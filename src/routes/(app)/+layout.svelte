@@ -16,10 +16,7 @@
 	let loading = $state(false)
 
 	$effect(() => {
-		mixpanel.identify(data.user?.id)
-		mixpanel.people.set({
-			email: data.user?.email
-		})
+		mixpanel.identify('anonymous')
 	})
 </script>
 
@@ -29,7 +26,7 @@
 	{/if}
 	{#if showAbout}
 		<Modal bind:show={showAbout}>
-			<About user={data.user} />
+			<About />
 		</Modal>
 	{/if}
 	<div class="flex flex-col h-[92%]">

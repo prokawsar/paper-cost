@@ -2,17 +2,14 @@
 	import Button from '$lib/elements/Button.svelte'
 	import PaperItem from '$lib/elements/PaperItem.svelte'
 	import Result from '$lib/elements/Result.svelte'
-	import { focusedInputStore, totalHistoryStore } from '$lib/stores'
-	import { MAX_HISTORY, MAX_PAPER, paperFields } from '$lib/utils/constants'
-	import { addHistory, calculateCost, getTotalHistory, type Paper } from '$lib/utils/services'
+	import { focusedInputStore } from '$lib/stores'
+	import { MAX_PAPER, paperFields } from '$lib/utils/constants'
+	import { calculateCost, type Paper } from '$lib/utils/services'
 	import { makeid } from '$lib/utils/tools'
 	import mixpanel from '$lib/utils/mixpanel'
-	import { toast } from 'svelte-sonner'
 	import { SvelteMap } from 'svelte/reactivity'
 	import { onMount, tick } from 'svelte'
 	import SingleLine from '$lib/elements/SingleLine.svelte'
-
-	let { data } = $props()
 
 	let paperCount: Paper[] = $state([{ ...paperFields, id: makeid(5) }])
 	let perPaperResult: SvelteMap<string, number> = new SvelteMap()
@@ -20,9 +17,7 @@
 	let inputs: NodeListOf<HTMLInputElement> | [] = $state([])
 	let inputGroupRef: HTMLDivElement
 	let focusedIndex = $state(0)
-	let product_name = $state('')
 	let inputsArray: HTMLInputElement[] = $state([])
-	let isSavingHistory = $state(false)
 
 	const addPaper = async () => {
 		paperCount.push({ ...paperFields, id: makeid(5) })
@@ -49,7 +44,6 @@
 		})
 		perPaperResult = perPaperResult
 
-		// mixpanel data prepare
 		const perPageData: number[] = []
 		perPaperResult.forEach((data) => {
 			perPageData.push(data)
@@ -61,37 +55,10 @@
 		})
 	}
 
-	const saveHistory = async () => {
-		if (!product_name) {
-			toast.warning('Product name is required!')
-			return
-		}
-		if ($totalHistoryStore < MAX_HISTORY) {
-			isSavingHistory = true
-			const response = await addHistory({
-				id: '',
-				name: product_name,
-				final_price: finalPrice,
-				papers: paperCount,
-				user: data.user.id
-			})
-
-			if (response && response?.message.indexOf('TypeError') != -1) {
-				toast.error('Failed to save history, you are offline!')
-				isSavingHistory = false
-				return
-			}
-			$totalHistoryStore = await getTotalHistory()
-			isSavingHistory = false
-			toast.success('Cost details saved successfully')
-		}
-	}
-
 	const clearAll = () => {
 		paperCount = [{ ...paperFields, id: makeid(5) }]
 		finalPrice = 0
 		focusedIndex = 0
-		product_name = ''
 		perPaperResult.clear()
 		getAllInputs()
 		setFocus()
@@ -116,8 +83,6 @@
 				return !paper.length || !paper.width || !paper.thickness || !paper.rate
 			})
 	)
-
-	const showSaveHistory = $derived(perPaperResult.size == paperCount.length)
 
 	// Handling and maintaining focused input index
 	const focusedInputID = $derived($focusedInputStore && $focusedInputStore.getAttribute('id'))
@@ -149,7 +114,6 @@
 	onMount(() => {
 		getAllInputs()
 		setFocus()
-		getTotalHistory().then((totalHistory) => ($totalHistoryStore = totalHistory))
 	})
 </script>
 
@@ -162,28 +126,6 @@
 	<SingleLine />
 
 	<div class="flex flex-col w-full justify-between gap-2 h-[90%] items-center">
-		{#if $totalHistoryStore >= MAX_HISTORY}
-			<p class="text-sm text-yellow-600 animate-pulse">
-				Maximum history reached, delete some history!
-			</p>
-		{/if}
-		<div class="flex w-full gap-1 items-start">
-			<input
-				data-testid="product_name"
-				bind:value={product_name}
-				type="text"
-				placeholder="Product name"
-				class="border-b py-[2px] border-dashed w-full h-full px-2 focus:outline-none focus:border-teal-500"
-			/>
-			{#if showSaveHistory}
-				<Button
-					disabled={isSavingHistory}
-					onclick={saveHistory}
-					text="Save cost"
-					classNames="text-sm animate-pulse !w-[30%] !px-1"
-				/>
-			{/if}
-		</div>
 		<div
 			class="flex flex-col gap-[2px] overflow-y-auto max-w-3xl max-h-[85%] py-2 w-full"
 			bind:this={inputGroupRef}
